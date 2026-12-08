@@ -9,6 +9,7 @@ publish.workspace = true
 anyhow.workspace = true
 cervello-contract.workspace = true
 cervello-engine.workspace = true
+cervello-server-client.workspace = true
 rmcp = { version = "3.5", features = ["server", "macros", "transport-io"] }
 serde.workspace = true
 serde_json.workspace = true
@@ -20,3 +21,4 @@ cervello-testkit.workspace = true
 cervello-verify.workspace = true
 rmcp = { version = "3.5", features = ["server", "macros", "transport-io", "client"] }
 tempfile.workspace = true
+wiremock.workspace = true

@@ -198,26 +198,32 @@ dependencies = [
 
 [[package]]
 name = "cervello-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "assert_cmd",
  "cervello-contract",
  "cervello-engine",
  "cervello-mcp",
+ "cervello-server-client",
  "cervello-testkit",
  "clap",
+ "indexmap",
+ "libc",
  "predicates",
+ "rusqlite",
  "serde",
  "serde_json",
  "tempfile",
  "tokio",
  "toml",
+ "toml_edit",
+ "wiremock",
 ]
 
 [[package]]
 name = "cervello-context"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cervello-contract",
  "regex",
@@ -225,7 +231,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-contract"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "hex",
  "schemars 0.8.22",
@@ -237,7 +243,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-engine"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "cervello-context",
@@ -259,7 +265,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-git"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cervello-contract",
  "cervello-testkit",
@@ -271,12 +277,13 @@ dependencies = [
 
 [[package]]
 name = "cervello-mcp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "cervello-contract",
  "cervello-engine",
  "cervello-providers",
+ "cervello-server-client",
  "cervello-testkit",
  "cervello-verify",
  "rmcp",
@@ -284,11 +291,12 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
+ "wiremock",
 ]
 
 [[package]]
 name = "cervello-providers"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -304,7 +312,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-review"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cervello-contract",
  "cervello-providers",
@@ -315,8 +323,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "cervello-server-client"
+version = "0.2.0"
+dependencies = [
+ "reqwest",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "tokio",
+ "toml",
+ "wiremock",
+]
+
+[[package]]
 name = "cervello-store"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "cervello-contract",
@@ -329,7 +351,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-testkit"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "hex",
  "sha2",
@@ -338,7 +360,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-verify"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "async-trait",

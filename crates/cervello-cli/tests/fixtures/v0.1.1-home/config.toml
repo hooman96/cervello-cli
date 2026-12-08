@@ -1,0 +1,4 @@
+default_provider = "anthropic"
+
+[hooks]
+mode = "advise"

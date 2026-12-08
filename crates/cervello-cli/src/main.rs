@@ -3,7 +3,9 @@
 
 mod hook;
 mod init;
+mod mcp_install;
 mod render;
+mod server;
 
 use cervello_contract::{Event, FindingStatus, ReviewRequest, ReviewState, Strategy};
 use cervello_engine::{
@@ -49,6 +51,38 @@ enum Cmd {
         /// (e.g. `anthropic`; see `cervello models`).
         #[arg(long, value_name = "NAME")]
         provider: Option<String>,
+    },
+    /// Connect to a Cervello server with your access token (asked for, or
+    /// read from CERVELLO_TOKEN).
+    Login {
+        /// Server URL; default: the hosted Cervello platform, https://pilot.cervellolab.xyz
+        url: Option<String>,
+    },
+    /// Forget the saved server login.
+    Logout,
+    /// File a ticket on the Cervello server; it opens a reviewed pull request.
+    Ticket {
+        /// What to change. The first line becomes the title.
+        text: String,
+        /// Read the full description from this file instead of TEXT.
+        #[arg(long, value_name = "FILE")]
+        body_file: Option<PathBuf>,
+        /// Target repository (owner/name); defaults to the one in your server settings.
+        #[arg(long = "on", value_name = "OWNER/NAME")]
+        target: Option<String>,
+        /// Return right after filing instead of following the run.
+        #[arg(long)]
+        no_wait: bool,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Show a server session (a filed ticket), or follow it with --wait.
+    Session {
+        id: String,
+        #[arg(long)]
+        wait: bool,
+        #[arg(long)]
+        json: bool,
     },
     /// Snapshot the current changes and review them.
     Review {
@@ -101,7 +135,11 @@ enum Cmd {
     },
     /// Serve the review engine over MCP on stdin/stdout for coding agents.
     /// The repository is fixed to --repo (default: the current directory).
-    Mcp,
+    /// With a `cervello login`, it also offers the platform tools.
+    Mcp {
+        #[command(subcommand)]
+        action: Option<McpCmd>,
+    },
     /// Print or write the JSON Schemas of the output contract.
     Schema {
         #[arg(long)]
@@ -126,6 +164,24 @@ enum FindingsAction {
         id: String,
         #[arg(long)]
         reason: Option<String>,
+    },
+}
+
+#[derive(Subcommand)]
+enum McpCmd {
+    /// Add the cervello MCP server (this binary) to a coding agent's config.
+    Install {
+        #[arg(long, value_enum)]
+        client: mcp_install::Agent,
+        /// `user`: every project; `project`: a config file in --repo.
+        #[arg(long, value_enum, default_value = "user")]
+        scope: mcp_install::Scope,
+        /// Print the entry (or the `claude mcp add` command) instead of writing it.
+        #[arg(long)]
+        print: bool,
+        /// Replace an existing, different cervello entry.
+        #[arg(long)]
+        force: bool,
     },
 }
 
@@ -238,6 +294,20 @@ fn print_json<T: serde::Serialize>(v: &T) -> anyhow::Result<()> {
 async fn run(cli: Cli) -> anyhow::Result<ExitCode> {
     let color = std::io::stdout().is_terminal();
     match &cli.cmd {
+        Cmd::Login { url } => {
+            server::login(&home_dir(&cli)?, url.as_deref()).await?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Logout => {
+            server::logout(&home_dir(&cli)?)?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Ticket { text, body_file, target, no_wait, json } => {
+            let body = body_file.as_ref().map(std::fs::read_to_string).transpose()?;
+            let args = server::TicketArgs { text, body, repo: target.as_deref(), wait: !no_wait, json: *json };
+            server::ticket(&home_dir(&cli)?, args).await
+        }
+        Cmd::Session { id, wait, json } => server::session(&home_dir(&cli)?, id, *wait, *json).await,
         Cmd::Schema { out } => {
             match out {
                 Some(dir) => cervello_contract::write_schemas(dir)?,
@@ -431,10 +501,46 @@ async fn run(cli: Cli) -> anyhow::Result<ExitCode> {
             }
             Ok(ExitCode::SUCCESS)
         }
-        Cmd::Mcp => {
-            let engine = Engine::open(&cli.repo, &home_dir(&cli)?)?;
-            eprintln!("cervello mcp: serving {} over stdio", engine.repo_root().display());
-            cervello_mcp::serve_stdio(engine).await?;
+        Cmd::Mcp { action: Some(McpCmd::Install { client, scope, print, force }) } => {
+            let exe = std::env::current_exe()?;
+            let exe = exe.canonicalize().unwrap_or(exe);
+            let bin = exe.to_str().ok_or_else(|| anyhow::anyhow!("{} is not a UTF-8 path", exe.display()))?;
+            let home = std::env::var_os("HOME").map(PathBuf::from).ok_or_else(|| anyhow::anyhow!("HOME is not set"))?;
+            let project = match Engine::repo_toplevel(&cli.repo) {
+                Ok(root) => root,
+                Err(_) => cli.repo.canonicalize()?,
+            };
+            mcp_install::run(&mcp_install::Install {
+                agent: *client,
+                scope: *scope,
+                print: *print,
+                force: *force,
+                bin,
+                home: &home,
+                project: &project,
+            })?;
+            Ok(ExitCode::SUCCESS)
+        }
+        Cmd::Mcp { action: None } => {
+            let home = home_dir(&cli)?;
+            if !cli.repo.is_dir() {
+                anyhow::bail!("{} is not a directory", cli.repo.display());
+            }
+            // Outside a git repository only the platform tools are served.
+            let engine = match Engine::repo_toplevel(&cli.repo) {
+                Ok(_) => Some(Engine::open(&cli.repo, &home)?),
+                Err(_) => None,
+            };
+            let platform = server::platform(&home);
+            let with = if platform.is_some() { " (with platform tools)" } else { "" };
+            match &engine {
+                Some(e) => eprintln!("cervello mcp: serving {} over stdio{with}", e.repo_root().display()),
+                None => eprintln!(
+                    "cervello mcp: {} is not in a git repository; local review is off (use --repo <path>){with}",
+                    cli.repo.display()
+                ),
+            }
+            cervello_mcp::serve_stdio(engine, platform).await?;
             Ok(ExitCode::SUCCESS)
         }
         Cmd::Models { check, remote, json } => {

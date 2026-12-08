@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 repository = "https://github.com/hooman96/cervello-cli"
@@ -15,6 +15,7 @@ async-trait = "0.1"
 clap = { version = "4.5", features = ["derive", "env"] }
 globset = "0.4"
 hex = "0.4"
+indexmap = { version = "2", features = ["serde"] }
 regex = "1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 rusqlite = { version = "0.32", features = ["bundled"] }
@@ -27,6 +28,7 @@ thiserror = "2"
 time = { version = "0.3", features = ["formatting", "macros"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "process", "io-util"] }
 toml = "0.8"
+toml_edit = "0.22"
 uuid = { version = "1", features = ["v4"] }
 wiremock = "0.6"
 assert_cmd = "2"
@@ -39,5 +41,6 @@ cervello-review = { path = "crates/cervello-review" }
 cervello-store = { path = "crates/cervello-store" }
 cervello-engine = { path = "crates/cervello-engine" }
 cervello-mcp = { path = "crates/cervello-mcp" }
+cervello-server-client = { path = "crates/cervello-server-client" }
 cervello-testkit = { path = "crates/cervello-testkit" }
 cervello-verify = { path = "crates/cervello-verify" }

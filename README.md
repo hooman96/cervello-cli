@@ -104,6 +104,31 @@ price_per_mtok_out = 0.0
 
 **Claude or ChatGPT subscription.** For personal use on your own machine, `--provider claude-sub` runs your logged-in `claude` CLI and `--provider codex-sub` runs your `codex` CLI. Cervello runs them with no tools, in an empty directory, and never reads their credentials. Check your plan's terms before you use them for anything beyond your own work.
 
+## Connect your agent
+
+One install gives your coding agent (Claude Code, Cursor, Codex, VS Code) local review and the hosted Cervello platform, over MCP:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hooman96/cervello-cli/main/install.sh | sh   # 1. install
+cervello login                                                                           # 2. connect to the Cervello platform
+cervello mcp install --client <claude-code|cursor|codex|vscode>                          # 3. add the MCP server to your agent
+```
+
+`cervello login` connects to the hosted platform at `https://pilot.cervellolab.xyz` and asks for your access token (starting with `cv_`). Cervello platform access is invite-only during the pilot — request it at https://www.cervellolab.xyz. To use your team's own server, pass its URL: `cervello login https://your-server.example`. Login is optional: skip step 2 and the agent still gets local review.
+
+`cervello mcp install` adds a `cervello` server that runs this binary with `mcp`. It writes to the agent's user config by default; `--scope project` writes a config file in the current repository instead, and `--print` only shows the entry.
+
+| `--client` | `--scope user` | `--scope project` |
+|---|---|---|
+| `claude-code` | runs `claude mcp add --scope user cervello -- <cervello> mcp` | `.mcp.json` |
+| `cursor` | `~/.cursor/mcp.json` | `.cursor/mcp.json` |
+| `codex` | `~/.codex/config.toml` (or `$CODEX_HOME`) | `.codex/config.toml` |
+| `vscode` | the VS Code profile's `mcp.json` | `.vscode/mcp.json` |
+
+Existing files are merged, not replaced: other servers keep their text and order, the old file is kept as `<file>.bak` (or `<file>.bak.1`, … if that exists), and a different `cervello` entry is replaced only with `--force`. Restart the agent afterwards. Claude Code users who installed the plugin already have the server and can skip this step.
+
+The agent gets the review tools `review`, `findings`, `explain`, `verify`, `confirm` and `dismiss`. After `cervello login` it also gets `ticket` (file a change request; the server opens a reviewed pull request), `session` (one ticket's status, pull request or error) and `sessions` (recent tickets). Log in before you start the agent: the server checks for a login when it starts.
+
 ## Claude Code plugin
 
 The installer adds the plugin when it finds the `claude` command. To add it by hand:
@@ -116,10 +141,27 @@ claude plugin install cervello@cervello
 The plugin gives Claude:
 
 - `/verify [base]`, which reviews the current changes and walks through each finding;
-- the MCP tools `review`, `findings`, `explain`, `verify`, `confirm` and `dismiss`;
+- the MCP tools `review`, `findings`, `explain`, `verify`, `confirm` and `dismiss` (plus `ticket`, `session` and `sessions` after `cervello login`);
 - an optional Stop hook that reviews Claude's change before it finishes. It is off by default. Turn it on with `cervello init --hooks advise` (show findings to you) or `cervello init --hooks block` (keep Claude working while a serious finding is open).
 
 Details: [`integrations/claude-code/README.md`](integrations/claude-code/README.md).
+
+## Cervello server (optional)
+
+Everything above runs on your machine and never needs a server. With access to the Cervello platform (or your team's own Cervello server), the CLI can also file tickets there: the server writes the change, opens a pull request on a `cervello/*` branch, and posts its review on it. Only a person merges. The same sessions are listed in the web app at `https://pilot.cervellolab.xyz/app`.
+
+```sh
+cervello login                                           # the hosted platform; paste your access token (starts with cv_)
+cervello login https://your-cervello-server.example      # or your team's server
+cervello ticket "Add input validation to parse_date; add a test"
+cervello ticket "Fix the retry bug" --on owner/repo      # pick a repository other than your default
+cervello session <id> --wait                             # follow a ticket filed with --no-wait
+cervello logout
+```
+
+Your agent can do the same through MCP: after `cervello login`, `cervello mcp` also offers the tools `ticket`, `session` and `sessions` (see [Connect your agent](#connect-your-agent)).
+
+Your model key and GitHub token are saved on the server, in its Settings page. The CLI stores only the server URL and your access token, in `~/.cervello/server.toml` (mode 0600), and sends the token only over HTTPS. Local review (`review`, `findings`, `models`, the Stop hook and the MCP review tools) never reads this login or contacts the server; `cervello mcp` checks it at start to decide whether to offer the server tools, and those tools read it again on every call, so a later `cervello login` or `cervello logout` takes effect without restarting the agent.
 
 ## Verified defects (optional, needs Docker)
 

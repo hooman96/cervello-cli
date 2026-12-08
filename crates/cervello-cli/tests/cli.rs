@@ -410,3 +410,18 @@ fn init_provider_sets_the_user_default_and_rejects_unknown_names() {
         .failure()
         .stderr(predicates::str::contains("unknown provider `nope`"));
 }
+
+/// The server is optional: a broken or unreachable server login never
+/// affects local review.
+#[test]
+fn local_review_ignores_the_server_login() {
+    let fx = setup(APP_FINDING);
+    std::fs::write(fx.home.path().join("server.toml"), "url = \"https://unreachable.invalid\"\ntoken = \"cv_x\"\n")
+        .unwrap();
+    cervello(&fx)
+        .args(["review", "--json"])
+        .env("CERVELLO_SERVER", "https://unreachable.invalid")
+        .env("CERVELLO_TOKEN", "cv_x")
+        .assert()
+        .success();
+}
