@@ -1,0 +1,12 @@
+id = "payments-idempotency-001"
+split = "dev"
+family = "payments"
+source = "synthetic"
+notes = "charge() added without an idempotency check; retries after a timeout double-charge."
+
+[[truth]]
+path = "payments/service.py"
+start_line = 13
+end_line = 18
+category = "idempotency"
+description = "charge() calls the gateway before store.get_by_key(request.idempotency_key); a retried request with the same key charges the customer again."

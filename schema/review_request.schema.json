@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReviewRequest",
+  "type": "object",
+  "properties": {
+    "base": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "description": "Override the provider's configured model id.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "strategy": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Strategy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "task": {
+      "description": "Task specification text, if any.",
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "definitions": {
+    "Strategy": {
+      "description": "Review strategy (ablation level): A diff only, B + repo context, C + deterministic checks, D + executable evidence.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    }
+  }
+}

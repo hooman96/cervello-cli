@@ -1,0 +1,115 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EvalCase",
+  "description": "A benchmark case: `case.toml` next to `pre/` (committed state) and `change/` (uncommitted overlay under review). Empty `truth` = clean control.",
+  "type": "object",
+  "required": [
+    "family",
+    "id",
+    "schema_version",
+    "source",
+    "split",
+    "truth"
+  ],
+  "properties": {
+    "family": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/definitions/CaseSource"
+    },
+    "source_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "split": {
+      "$ref": "#/definitions/Split"
+    },
+    "truth": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/TruthItem"
+      }
+    }
+  },
+  "definitions": {
+    "CaseSource": {
+      "type": "string",
+      "enum": [
+        "synthetic",
+        "historical"
+      ]
+    },
+    "Category": {
+      "type": "string",
+      "enum": [
+        "logic",
+        "boundary",
+        "concurrency",
+        "security",
+        "authorization",
+        "api_contract",
+        "idempotency",
+        "transaction",
+        "error_handling",
+        "integration",
+        "other"
+      ]
+    },
+    "Split": {
+      "description": "Benchmark split. Prompt tuning may use only `dev` and `val`.",
+      "type": "string",
+      "enum": [
+        "dev",
+        "val",
+        "heldout"
+      ]
+    },
+    "TruthItem": {
+      "description": "One known defect a reviewer should find. Lines refer to the post-change file.",
+      "type": "object",
+      "required": [
+        "category",
+        "description",
+        "end_line",
+        "path",
+        "start_line"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/Category"
+        },
+        "description": {
+          "type": "string"
+        },
+        "end_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    }
+  }
+}

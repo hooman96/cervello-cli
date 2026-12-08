@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Event",
+  "description": "A review state transition, streamed to event sinks (terminal, future SSE).",
+  "type": "object",
+  "required": [
+    "at",
+    "review_id",
+    "state"
+  ],
+  "properties": {
+    "at": {
+      "type": "string"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "review_id": {
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/definitions/ReviewState"
+    }
+  },
+  "definitions": {
+    "ReviewState": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "snapshotted",
+        "analyzing",
+        "verifying",
+        "completed",
+        "failed",
+        "cancelled",
+        "superseded"
+      ]
+    }
+  }
+}

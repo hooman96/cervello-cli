@@ -1,0 +1,152 @@
+# Cervello
+
+Cervello reviews the code changes in your Git repository before you commit or merge them. It is built for changes written by AI coding agents, and works just as well on your own.
+
+- It reports **findings with evidence**: the file, the lines, why it looks wrong and what to do.
+- It keeps **suspected** defects (a model's claim) apart from **verified** defects (a test that actually failed in a sandbox).
+- It runs on your machine with **your own model key**. Nothing goes to a Cervello server.
+- It plugs into **Claude Code** as a plugin: a `/verify` command, MCP tools and an optional check before Claude finishes.
+
+## Install
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/hooman96/cervello-cli/main/install.sh | sh
+```
+
+The installer downloads the binary for your platform (macOS or Linux, Intel or ARM), checks its SHA-256, and puts it in `~/.local/bin`. If Claude Code is installed, it also installs the Cervello plugin. Set `CERVELLO_NO_PLUGIN=1` to skip the plugin.
+
+## Quick start
+
+```sh
+export ANTHROPIC_API_KEY=sk-ant-...     # your key; Cervello reads it from the environment
+cervello init --provider anthropic      # once: make Claude the default reviewer
+cd your-repo
+cervello review                         # review uncommitted changes against HEAD
+```
+
+If `ANTHROPIC_API_KEY` is already set when you run the installer, it selects `anthropic` for you.
+
+Try it without a key: `cervello review --provider mock` runs an offline reviewer that returns canned results.
+
+## Use
+
+```sh
+cervello review                   # working tree vs HEAD (staged, unstaged and untracked files)
+cervello review --base main       # working tree vs merge-base(main, HEAD)
+cervello review --json            # machine-readable report on stdout
+cervello findings                 # open findings
+cervello findings show <id>       # evidence and code for one finding
+cervello findings dismiss <id> --reason "intended"
+cervello models                   # providers, and whether each key variable is set
+cervello models --check           # verify key and model without spending tokens
+```
+
+`cervello review` exits with:
+
+| Code | Meaning |
+|---|---|
+| `0` | The review completed, and no defect was verified. |
+| `1` | At least one defect was verified. |
+| `2` | The review failed, or another error occurred. |
+
+## Choose a model
+
+Cervello reads keys only from environment variables. It never stores, logs or prints a key.
+
+| Provider | Name | Key variable | Default model |
+|---|---|---|---|
+| Anthropic (Claude) | `anthropic` | `ANTHROPIC_API_KEY` | `claude-opus-5-5` |
+| OpenAI | `openai` | `OPENAI_API_KEY` | pass `--model` |
+| Google Gemini | `gemini` | `GEMINI_API_KEY` | pass `--model` |
+| xAI Grok | `xai` | `XAI_API_KEY` | pass `--model` |
+| Mistral | `mistral` | `MISTRAL_API_KEY` | pass `--model` |
+| OpenRouter | `openrouter` | `OPENROUTER_API_KEY` | pass `--model` |
+| Local (Ollama, vLLM) | `qwen`, `glm` | none | see below |
+
+Set the default once with `cervello init --provider <name>`, or choose per run with `--provider` and `--model`:
+
+```sh
+cervello review --provider anthropic --model claude-sonnet-5-5
+cervello models --remote openai          # list the model ids your OpenAI key can use
+cervello review --provider openai --model <id>
+```
+
+To save a model for a provider, or to add any OpenAI-compatible server, edit `~/.cervello/config.toml`:
+
+```toml
+default_provider = "openai"
+
+[providers.openai]
+kind = "openai_compat"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+model = "<model id>"
+price_per_mtok_in = 0.0     # set your prices to see cost per review
+price_per_mtok_out = 0.0
+```
+
+**Local models.** The `qwen` and `glm` providers call an Ollama server at `http://localhost:11434/v1`. Set `base_url` and `model` to match what `ollama list` shows. Your code then never leaves your machine.
+
+**Claude or ChatGPT subscription.** For personal use on your own machine, `--provider claude-sub` runs your logged-in `claude` CLI and `--provider codex-sub` runs your `codex` CLI. Cervello runs them with no tools, in an empty directory, and never reads their credentials. Check your plan's terms before you use them for anything beyond your own work.
+
+## Claude Code plugin
+
+The installer adds the plugin when it finds the `claude` command. To add it by hand:
+
+```sh
+claude plugin marketplace add hooman96/cervello-cli
+claude plugin install cervello@cervello
+```
+
+The plugin gives Claude:
+
+- `/verify [base]`, which reviews the current changes and walks through each finding;
+- the MCP tools `review`, `findings`, `explain`, `verify`, `confirm` and `dismiss`;
+- an optional Stop hook that reviews Claude's change before it finishes. It is off by default. Turn it on with `cervello init --hooks advise` (show findings to you) or `cervello init --hooks block` (keep Claude working while a serious finding is open).
+
+Details: [`integrations/claude-code/README.md`](integrations/claude-code/README.md).
+
+## Verified defects (optional, needs Docker)
+
+By default, every finding is a suspected defect. With the `c` or `d` strategy, Cervello also runs your project's checks and writes a small test that tries to reproduce each finding. The test runs in a throwaway Docker container that gets a copy of the code under review, with no network and none of your other files. A finding becomes a **verified defect** only when that test fails.
+
+Running code needs your consent for each repository. Type this in your own terminal; an agent cannot grant it:
+
+```sh
+cervello init --consent execute
+cervello review --strategy d
+```
+
+Reproduction tests support Python projects today.
+
+## Privacy and safety
+
+- **Read-only.** Cervello runs only read-only Git commands. It never changes your working tree, index or branches.
+- **Secrets stay out.** `.env*` files, keys and credentials are left out of every snapshot and prompt. So are symlinks, binaries and very large files. The report lists everything it left out.
+- **One destination.** Your diff and its context go only to the provider you chose. The report header names the host, for example `→ api.anthropic.com (remote)`.
+- **The repository cannot redirect your code.** Endpoints, key variables, Docker settings and consent live only in `~/.cervello/config.toml`, so a repository's `.cervello/config.toml` cannot set them. Once you choose a provider with `cervello init --provider`, a repository cannot switch it either.
+- **Local storage.** Reviews and findings are stored in `~/.cervello` (mode 0700).
+
+Findings come from a model. Treat suspected defects as leads to check, not as facts.
+
+To report a security issue, see [`SECURITY.md`](SECURITY.md).
+
+## Build from source
+
+You need a recent stable Rust toolchain.
+
+```sh
+cargo install --git https://github.com/hooman96/cervello-cli cervello-cli
+```
+
+To develop:
+
+```sh
+cargo test --workspace
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --check
+```
+
+## License
+
+Apache-2.0. See [`LICENSE`](LICENSE).

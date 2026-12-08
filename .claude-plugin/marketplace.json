@@ -1,0 +1,12 @@
+{
+  "name": "cervello",
+  "owner": { "name": "hooman96" },
+  "description": "Cervello: Git-native review and verification for AI-written code.",
+  "plugins": [
+    {
+      "name": "cervello",
+      "source": "./integrations/claude-code",
+      "description": "Review and verify AI-written changes: cervello MCP tools, /verify, a review skill and an opt-in Stop hook."
+    }
+  ]
+}

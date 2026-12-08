@@ -1,0 +1,620 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ReviewReport",
+  "type": "object",
+  "required": [
+    "checkpoint",
+    "config_hash",
+    "context",
+    "cost_usd",
+    "duration_ms",
+    "findings",
+    "invalid_locations",
+    "model_id",
+    "prompt_sha256",
+    "prompt_version",
+    "provider",
+    "review_id",
+    "schema_version",
+    "state",
+    "strategy",
+    "transitions",
+    "usage"
+  ],
+  "properties": {
+    "checkpoint": {
+      "$ref": "#/definitions/Checkpoint"
+    },
+    "config_hash": {
+      "type": "string"
+    },
+    "context": {
+      "$ref": "#/definitions/ContextSummary"
+    },
+    "cost_usd": {
+      "type": "number",
+      "format": "double"
+    },
+    "duration_ms": {
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "endpoint": {
+      "description": "Host the code was sent to (`None` for the offline mock).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Finding"
+      }
+    },
+    "invalid_locations": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "prompt_sha256": {
+      "type": "string"
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "review_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "state": {
+      "$ref": "#/definitions/ReviewState"
+    },
+    "strategy": {
+      "$ref": "#/definitions/Strategy"
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/StateTransition"
+      }
+    },
+    "usage": {
+      "$ref": "#/definitions/Usage"
+    }
+  },
+  "definitions": {
+    "Category": {
+      "type": "string",
+      "enum": [
+        "logic",
+        "boundary",
+        "concurrency",
+        "security",
+        "authorization",
+        "api_contract",
+        "idempotency",
+        "transaction",
+        "error_handling",
+        "integration",
+        "other"
+      ]
+    },
+    "ChangedFile": {
+      "type": "object",
+      "required": [
+        "path",
+        "size_bytes",
+        "status"
+      ],
+      "properties": {
+        "content_sha256": {
+          "description": "sha256 of the snapshotted content; `None` for deleted files.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "status": {
+          "$ref": "#/definitions/FileStatus"
+        }
+      }
+    },
+    "Checkpoint": {
+      "description": "An immutable, content-addressed snapshot of a change.",
+      "type": "object",
+      "required": [
+        "base_commit",
+        "created_at",
+        "diff",
+        "excluded",
+        "files",
+        "head_commit",
+        "id",
+        "repo_root",
+        "schema_version"
+      ],
+      "properties": {
+        "base_commit": {
+          "type": "string"
+        },
+        "base_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "diff": {
+          "type": "string"
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ExcludedFile"
+          }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ChangedFile"
+          }
+        },
+        "head_commit": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "repo_root": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "string"
+        }
+      }
+    },
+    "ContextSummary": {
+      "type": "object",
+      "required": [
+        "token_budget",
+        "token_estimate",
+        "truncated",
+        "used_ranges"
+      ],
+      "properties": {
+        "token_budget": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "token_estimate": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "truncated": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "used_ranges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/UsedRange"
+          }
+        }
+      }
+    },
+    "Evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "ran",
+        "summary"
+      ],
+      "properties": {
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "kind": {
+          "$ref": "#/definitions/EvidenceKind"
+        },
+        "ran": {
+          "description": "True only if something was actually executed to produce this evidence.",
+          "type": "boolean"
+        },
+        "ran_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sandbox": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stderr_tail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stdout_tail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "EvidenceKind": {
+      "type": "string",
+      "enum": [
+        "test",
+        "trace",
+        "check",
+        "model_rationale"
+      ]
+    },
+    "ExcludedFile": {
+      "type": "object",
+      "required": [
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/definitions/ExclusionReason"
+        }
+      }
+    },
+    "ExclusionReason": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "secret",
+            "binary",
+            "too_large",
+            "symlink",
+            "unreadable"
+          ]
+        },
+        {
+          "description": "Lockfile, vendored/generated path, or a `review.exclude` pattern.",
+          "type": "string",
+          "enum": [
+            "ignored"
+          ]
+        }
+      ]
+    },
+    "Feedback": {
+      "type": "object",
+      "required": [
+        "at",
+        "verdict"
+      ],
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "$ref": "#/definitions/Verdict"
+        }
+      }
+    },
+    "FileStatus": {
+      "type": "string",
+      "enum": [
+        "added",
+        "modified",
+        "deleted"
+      ]
+    },
+    "Finding": {
+      "type": "object",
+      "required": [
+        "category",
+        "checkpoint_id",
+        "confidence",
+        "created_at",
+        "evidence",
+        "explanation",
+        "fingerprint",
+        "id",
+        "lifecycle",
+        "location",
+        "model_id",
+        "prompt_version",
+        "recommended_action",
+        "reproducible",
+        "review_id",
+        "schema_version",
+        "severity",
+        "status",
+        "title"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/Category"
+        },
+        "checkpoint_id": {
+          "type": "string"
+        },
+        "confidence": {
+          "description": "Model-reported estimate in 0..=1. Never proof.",
+          "type": "number",
+          "format": "float"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Evidence"
+          }
+        },
+        "explanation": {
+          "type": "string"
+        },
+        "feedback": {
+          "description": "The user's latest verdict on this finding, if any (ground truth for evaluation). Absent until someone confirms or dismisses it.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Feedback"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fingerprint": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "$ref": "#/definitions/Lifecycle"
+        },
+        "location": {
+          "$ref": "#/definitions/Location"
+        },
+        "model_id": {
+          "type": "string"
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "recommended_action": {
+          "type": "string"
+        },
+        "repro_hint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reproducible": {
+          "type": "boolean"
+        },
+        "review_id": {
+          "type": "string"
+        },
+        "schema_version": {
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/definitions/Severity"
+        },
+        "status": {
+          "$ref": "#/definitions/FindingStatus"
+        },
+        "title": {
+          "type": "string"
+        }
+      }
+    },
+    "FindingStatus": {
+      "description": "`verified_defect` only when an executed test reproduced the defect.",
+      "type": "string",
+      "enum": [
+        "verified_defect",
+        "suspected_defect",
+        "verification_gap"
+      ]
+    },
+    "Lifecycle": {
+      "type": "string",
+      "enum": [
+        "open",
+        "stale",
+        "superseded",
+        "dismissed"
+      ]
+    },
+    "Location": {
+      "type": "object",
+      "required": [
+        "end_line",
+        "path",
+        "start_line"
+      ],
+      "properties": {
+        "end_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "ReviewState": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "snapshotted",
+        "analyzing",
+        "verifying",
+        "completed",
+        "failed",
+        "cancelled",
+        "superseded"
+      ]
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "StateTransition": {
+      "type": "object",
+      "required": [
+        "at",
+        "state"
+      ],
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "$ref": "#/definitions/ReviewState"
+        }
+      }
+    },
+    "Strategy": {
+      "description": "Review strategy (ablation level): A diff only, B + repo context, C + deterministic checks, D + executable evidence.",
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "Usage": {
+      "type": "object",
+      "required": [
+        "completion_tokens",
+        "prompt_tokens"
+      ],
+      "properties": {
+        "completion_tokens": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        }
+      }
+    },
+    "UsedRange": {
+      "type": "object",
+      "required": [
+        "end_line",
+        "path",
+        "source",
+        "start_line"
+      ],
+      "properties": {
+        "end_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "path": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Verdict": {
+      "description": "A user's judgement of a finding: `confirmed` (a real defect) or `dismissed` (not one).",
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "dismissed"
+      ]
+    }
+  }
+}

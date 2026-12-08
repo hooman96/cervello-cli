@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ProviderInfo",
+  "type": "object",
+  "required": [
+    "kind",
+    "model",
+    "name"
+  ],
+  "properties": {
+    "base_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "detail": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "key_env": {
+      "description": "Env var holding this provider's API key, if it uses one (never the key).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "key_set": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "kind": {
+      "type": "string"
+    },
+    "latency_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "format": "uint64",
+      "minimum": 0.0
+    },
+    "model": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "reachable": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    }
+  }
+}

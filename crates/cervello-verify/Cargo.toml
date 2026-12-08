@@ -1,0 +1,19 @@
+[package]
+name = "cervello-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+cervello-contract.workspace = true
+cervello-git.workspace = true
+cervello-providers.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+cervello-testkit.workspace = true
+tempfile.workspace = true
+tokio.workspace = true

@@ -1,0 +1,270 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Finding",
+  "type": "object",
+  "required": [
+    "category",
+    "checkpoint_id",
+    "confidence",
+    "created_at",
+    "evidence",
+    "explanation",
+    "fingerprint",
+    "id",
+    "lifecycle",
+    "location",
+    "model_id",
+    "prompt_version",
+    "recommended_action",
+    "reproducible",
+    "review_id",
+    "schema_version",
+    "severity",
+    "status",
+    "title"
+  ],
+  "properties": {
+    "category": {
+      "$ref": "#/definitions/Category"
+    },
+    "checkpoint_id": {
+      "type": "string"
+    },
+    "confidence": {
+      "description": "Model-reported estimate in 0..=1. Never proof.",
+      "type": "number",
+      "format": "float"
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Evidence"
+      }
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "feedback": {
+      "description": "The user's latest verdict on this finding, if any (ground truth for evaluation). Absent until someone confirms or dismisses it.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Feedback"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fingerprint": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "lifecycle": {
+      "$ref": "#/definitions/Lifecycle"
+    },
+    "location": {
+      "$ref": "#/definitions/Location"
+    },
+    "model_id": {
+      "type": "string"
+    },
+    "prompt_version": {
+      "type": "string"
+    },
+    "recommended_action": {
+      "type": "string"
+    },
+    "repro_hint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "reproducible": {
+      "type": "boolean"
+    },
+    "review_id": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    },
+    "severity": {
+      "$ref": "#/definitions/Severity"
+    },
+    "status": {
+      "$ref": "#/definitions/FindingStatus"
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "Category": {
+      "type": "string",
+      "enum": [
+        "logic",
+        "boundary",
+        "concurrency",
+        "security",
+        "authorization",
+        "api_contract",
+        "idempotency",
+        "transaction",
+        "error_handling",
+        "integration",
+        "other"
+      ]
+    },
+    "Evidence": {
+      "type": "object",
+      "required": [
+        "kind",
+        "ran",
+        "summary"
+      ],
+      "properties": {
+        "command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int32"
+        },
+        "kind": {
+          "$ref": "#/definitions/EvidenceKind"
+        },
+        "ran": {
+          "description": "True only if something was actually executed to produce this evidence.",
+          "type": "boolean"
+        },
+        "ran_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sandbox": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stderr_tail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stdout_tail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        }
+      }
+    },
+    "EvidenceKind": {
+      "type": "string",
+      "enum": [
+        "test",
+        "trace",
+        "check",
+        "model_rationale"
+      ]
+    },
+    "Feedback": {
+      "type": "object",
+      "required": [
+        "at",
+        "verdict"
+      ],
+      "properties": {
+        "at": {
+          "type": "string"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "verdict": {
+          "$ref": "#/definitions/Verdict"
+        }
+      }
+    },
+    "FindingStatus": {
+      "description": "`verified_defect` only when an executed test reproduced the defect.",
+      "type": "string",
+      "enum": [
+        "verified_defect",
+        "suspected_defect",
+        "verification_gap"
+      ]
+    },
+    "Lifecycle": {
+      "type": "string",
+      "enum": [
+        "open",
+        "stale",
+        "superseded",
+        "dismissed"
+      ]
+    },
+    "Location": {
+      "type": "object",
+      "required": [
+        "end_line",
+        "path",
+        "start_line"
+      ],
+      "properties": {
+        "end_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "Severity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "Verdict": {
+      "description": "A user's judgement of a finding: `confirmed` (a real defect) or `dismissed` (not one).",
+      "type": "string",
+      "enum": [
+        "confirmed",
+        "dismissed"
+      ]
+    }
+  }
+}

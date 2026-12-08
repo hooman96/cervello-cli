@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cervello": {
+      "command": "cervello",
+      "args": ["mcp"]
+    }
+  }
+}

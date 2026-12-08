@@ -1,0 +1,43 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/hooman96/cervello-cli"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+async-trait = "0.1"
+clap = { version = "4.5", features = ["derive", "env"] }
+globset = "0.4"
+hex = "0.4"
+regex = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+schemars = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["formatting"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "process", "io-util"] }
+toml = "0.8"
+uuid = { version = "1", features = ["v4"] }
+wiremock = "0.6"
+assert_cmd = "2"
+predicates = "3"
+cervello-contract = { path = "crates/cervello-contract" }
+cervello-context = { path = "crates/cervello-context" }
+cervello-git = { path = "crates/cervello-git" }
+cervello-providers = { path = "crates/cervello-providers" }
+cervello-review = { path = "crates/cervello-review" }
+cervello-store = { path = "crates/cervello-store" }
+cervello-engine = { path = "crates/cervello-engine" }
+cervello-mcp = { path = "crates/cervello-mcp" }
+cervello-testkit = { path = "crates/cervello-testkit" }
+cervello-verify = { path = "crates/cervello-verify" }

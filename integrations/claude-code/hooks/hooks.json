@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cervello hook claude-stop",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

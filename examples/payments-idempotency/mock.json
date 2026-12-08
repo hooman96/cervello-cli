@@ -1,0 +1,15 @@
+{
+  "_comment": "Scripted reviewer output for the offline demo. Not a real model.",
+  "rules": [
+    {
+      "kind": "review.v2",
+      "contains": "payments/service.py",
+      "text": "{\"findings\": [{\"category\": \"idempotency\", \"severity\": \"critical\", \"confidence\": 0.85, \"path\": \"payments/service.py\", \"start_line\": 13, \"end_line\": 18, \"title\": \"Retried charge() charges the customer twice\", \"explanation\": \"charge() calls the gateway before checking store.get_by_key(request.idempotency_key). A client retrying after a timeout sends the same key and is charged again.\", \"evidence_quote\": \"payment = self.gateway.charge(\", \"recommended_action\": \"Return the stored payment when store.get_by_key(request.idempotency_key) exists, and enforce key uniqueness at the transaction boundary.\", \"reproducible\": true, \"repro_hint\": \"Call charge() twice with the same ChargeRequest and assert gateway.calls == 1.\"}]}"
+    },
+    {
+      "kind": "repro.v2",
+      "contains": "payments/service.py",
+      "text": "```python\nimport unittest\n\nfrom payments.gateway import Gateway\nfrom payments.models import ChargeRequest\nfrom payments.service import PaymentService\nfrom payments.store import PaymentStore\n\n\nclass RetriedChargeTest(unittest.TestCase):\n    def test_retry_with_same_key_charges_once(self):\n        gateway = Gateway()\n        service = PaymentService(gateway, PaymentStore())\n        request = ChargeRequest(customer=\"cus_1\", amount=500, idempotency_key=\"key-1\")\n        service.charge(request)\n        service.charge(request)  # the client retries after a timeout\n        self.assertEqual(gateway.calls, 1, f\"gateway calls expected 1, actual {gateway.calls}\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n```"
+    }
+  ]
+}

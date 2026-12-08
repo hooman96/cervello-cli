@@ -1,0 +1,132 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Checkpoint",
+  "description": "An immutable, content-addressed snapshot of a change.",
+  "type": "object",
+  "required": [
+    "base_commit",
+    "created_at",
+    "diff",
+    "excluded",
+    "files",
+    "head_commit",
+    "id",
+    "repo_root",
+    "schema_version"
+  ],
+  "properties": {
+    "base_commit": {
+      "type": "string"
+    },
+    "base_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "diff": {
+      "type": "string"
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ExcludedFile"
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ChangedFile"
+      }
+    },
+    "head_commit": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "repo_root": {
+      "type": "string"
+    },
+    "schema_version": {
+      "type": "string"
+    }
+  },
+  "definitions": {
+    "ChangedFile": {
+      "type": "object",
+      "required": [
+        "path",
+        "size_bytes",
+        "status"
+      ],
+      "properties": {
+        "content_sha256": {
+          "description": "sha256 of the snapshotted content; `None` for deleted files.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "format": "uint64",
+          "minimum": 0.0
+        },
+        "status": {
+          "$ref": "#/definitions/FileStatus"
+        }
+      }
+    },
+    "ExcludedFile": {
+      "type": "object",
+      "required": [
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reason": {
+          "$ref": "#/definitions/ExclusionReason"
+        }
+      }
+    },
+    "ExclusionReason": {
+      "oneOf": [
+        {
+          "type": "string",
+          "enum": [
+            "secret",
+            "binary",
+            "too_large",
+            "symlink",
+            "unreadable"
+          ]
+        },
+        {
+          "description": "Lockfile, vendored/generated path, or a `review.exclude` pattern.",
+          "type": "string",
+          "enum": [
+            "ignored"
+          ]
+        }
+      ]
+    },
+    "FileStatus": {
+      "type": "string",
+      "enum": [
+        "added",
+        "modified",
+        "deleted"
+      ]
+    }
+  }
+}
