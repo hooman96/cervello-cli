@@ -49,9 +49,24 @@ cervello models --check           # verify key and model without spending tokens
 | `1` | At least one defect was verified. |
 | `2` | The review failed, or another error occurred. |
 
-## Choose a model
+## Add your API key
 
-Cervello reads keys only from environment variables. It never stores, logs or prints a key.
+Cervello uses your own model key. You don't paste the key into Cervello: you set it as an environment variable, and Cervello reads it each time it runs a review.
+
+```sh
+export ANTHROPIC_API_KEY=sk-ant-...     # or OPENAI_API_KEY, GEMINI_API_KEY, XAI_API_KEY, MISTRAL_API_KEY, OPENROUTER_API_KEY
+cervello init --provider anthropic      # once: use this provider by default
+cervello models --check                 # confirm the key and model work; spends no tokens
+```
+
+To keep the key across terminals, add the `export` line to your shell profile (`~/.zshrc` or `~/.bashrc`).
+
+- **Cervello never stores your key.** It never writes the key to disk, logs it or prints it. `~/.cervello/config.toml` holds only the *name* of the variable, for example `api_key_env = "OPENAI_API_KEY"`.
+- **`cervello models` shows which key variables are set** (✓ or ✗), never their values.
+- **The Claude Code plugin uses the same key.** It runs the same binary, so it reads the variables Claude Code was started with.
+- **Some setups need no key.** Local models (Ollama, vLLM) and the `claude-sub` and `codex-sub` subscription providers need no API key.
+
+## Choose a model
 
 | Provider | Name | Key variable | Default model |
 |---|---|---|---|
