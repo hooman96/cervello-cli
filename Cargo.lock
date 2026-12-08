@@ -198,7 +198,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "assert_cmd",
@@ -217,7 +217,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-context"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cervello-contract",
  "regex",
@@ -225,7 +225,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-contract"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "schemars 0.8.22",
@@ -237,7 +237,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-engine"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "cervello-context",
@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cervello-contract",
  "cervello-testkit",
@@ -271,7 +271,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "cervello-contract",
@@ -288,7 +288,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-providers"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -304,7 +304,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-review"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cervello-contract",
  "cervello-providers",
@@ -316,7 +316,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-store"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "cervello-contract",
@@ -329,7 +329,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-testkit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "sha2",
@@ -338,7 +338,7 @@ dependencies = [
 
 [[package]]
 name = "cervello-verify"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "async-trait",

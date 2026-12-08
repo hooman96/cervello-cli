@@ -23,7 +23,7 @@ fn read_json(p: PathBuf) -> Value {
 fn plugin_manifest_has_required_fields() {
     let m = read_json(plugin().join(".claude-plugin/plugin.json"));
     assert_eq!(m["name"], "cervello");
-    assert_eq!(m["version"], "0.1.0");
+    assert_eq!(m["version"], env!("CARGO_PKG_VERSION"));
     assert_eq!(m["license"], "Apache-2.0");
     assert!(m["description"].as_str().is_some_and(|d| !d.is_empty()));
     assert!(m["repository"].as_str().is_some());

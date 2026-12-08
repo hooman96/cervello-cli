@@ -1,6 +1,6 @@
 {
   "name": "cervello",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review and verify AI-written changes before they ship: the cervello MCP tools, a /verify command, a review skill and an opt-in Stop hook.",
   "author": { "name": "Cervello" },
   "license": "Apache-2.0",

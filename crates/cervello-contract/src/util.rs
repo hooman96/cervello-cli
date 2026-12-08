@@ -20,9 +20,16 @@ pub fn fence_tag(prefix: &str, content: &str) -> String {
 }
 
 pub fn now_rfc3339() -> String {
-    time::OffsetDateTime::now_utc()
-        .format(&time::format_description::well_known::Rfc3339)
-        .expect("RFC 3339 formatting of the current time cannot fail")
+    rfc3339_fixed(time::OffsetDateTime::now_utc())
+}
+
+/// UTC with exactly nine fractional digits, so timestamps sort as text in
+/// time order (the store orders by them). `Rfc3339` trims trailing zeros,
+/// which makes `…44.73Z` sort after `…44.7382Z`.
+pub fn rfc3339_fixed(t: time::OffsetDateTime) -> String {
+    let t = t.to_offset(time::UtcOffset::UTC);
+    let fmt = time::macros::format_description!("[year]-[month]-[day]T[hour]:[minute]:[second].[subsecond digits:9]Z");
+    t.format(&fmt).expect("formatting a UTC time cannot fail")
 }
 
 /// Model-written text made safe to print. A model (or repository content it
@@ -76,5 +83,20 @@ fn skip_string(chars: &mut std::iter::Peekable<std::str::Chars<'_>>) {
             }
             _ => {}
         }
+    }
+}
+
+#[cfg(test)]
+mod timestamp_tests {
+    use super::rfc3339_fixed;
+    use time::macros::datetime;
+
+    #[test]
+    fn timestamps_sort_as_text_in_time_order() {
+        let earlier = rfc3339_fixed(datetime!(2026-12-08 03:34:44.73 UTC));
+        let later = rfc3339_fixed(datetime!(2026-12-08 03:34:44.7382 UTC));
+        assert_eq!(earlier, "2026-12-08T03:34:44.730000000Z");
+        assert!(earlier < later, "{earlier} should sort before {later}");
+        assert_eq!(rfc3339_fixed(datetime!(2026-12-08 03:34:44 UTC)).len(), earlier.len());
     }
 }
